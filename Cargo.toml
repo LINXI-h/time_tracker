@@ -1,0 +1,17 @@
+[package]
+name = "timetracker"
+version = "0.1.0"
+edition = "2024"
+description = "多项目计时统计工具：倒计时/正计时、周期确认、休眠与崩溃恢复、按项目统计（含原生 GUI）"
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+chrono = "0.4"
+# 原生 GUI：OpenGL 渲染，体积小、兼容性最好
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "system_fonts", "clipboard", "links"] }
+tray-icon = { version = "0.28", default-features = false }
+# 铃声：只保留 WAV 解码，减小体积
+rodio = { version = "0.23", default-features = false, features = ["playback", "wav"] }
+winreg = "0.56"
+# 截图自检（--shot）写 PNG 用；已在本地缓存，无需联网
+png = "0.18"

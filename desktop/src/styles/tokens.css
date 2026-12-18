@@ -1,0 +1,167 @@
+/* ============================================================================
+ * 全局样式变量（颜色 / 圆角 / 时长 / 缓动 / 模糊 / 尺寸）
+ * 深色为默认主题；<html data-theme="light"> 时切换为浅色（变量同名覆盖）。
+ * ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- 圆角 ---- */
+  --r-window: 16px;
+  --r-card: 16px;
+  --r-card-lg: 22px;
+  --r-btn: 10px;
+  --r-input: 12px;
+  --r-pill: 999px;
+
+  /* ---- 动效时长（ms） ---- */
+  --t-press: 90ms;   /* 按压缩放 */
+  --t-hover: 180ms;  /* 悬停反馈 */
+  --t-enter: 240ms;  /* 组件入场 */
+  --t-leave: 300ms;  /* 移出 / 淡出 */
+  --t-page: 400ms;   /* 页面切换 */
+  --t-spring: 560ms; /* 弹簧到位时间（stiffness 260 / damping 24） */
+
+  /* ---- 缓动 ---- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  /* 由 lib/motion.ts 启动时用弹簧 ODE 采样出的 linear() 覆盖；此处为近似 fallback */
+  --ease-spring: cubic-bezier(0.3, 1.25, 0.45, 1);
+
+  /* ---- 玻璃材质 ---- */
+  --blur: 24px;
+  --sat: 180%;
+
+  /* ---- 尺寸 ---- */
+  --sidebar-w: 226px;
+  --titlebar-h: 40px;
+  --page-pad-x: 28px;
+  --page-pad-b: 28px;
+
+  /* ---- 字体 ---- */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+
+  /* ---- 深色配色 ---- */
+  --bg: #05060f;
+  --text-1: rgba(255, 255, 255, 0.94); /* 正文 · 满足 WCAG AA */
+  --text-2: rgba(255, 255, 255, 0.62); /* 次要文字（约 60% 透明度） */
+  --text-3: rgba(255, 255, 255, 0.40); /* 辅助说明 */
+
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(255, 255, 255, 0.12);
+  --glass-bg-hover: rgba(255, 255, 255, 0.145); /* 悬停整体提亮约 6% */
+  --glass-border-top: rgba(255, 255, 255, 0.36);
+  --glass-border-mid: rgba(255, 255, 255, 0.12);
+  --glass-border-bot: rgba(0, 0, 0, 0.24);
+  --glass-inner: rgba(255, 255, 255, 0.25); /* inset 0 1px 0 顶部高光 = 玻璃厚度 */
+  --glass-shadow: rgba(2, 4, 18, 0.55);
+  --modal-bg: rgba(24, 27, 56, 0.82);
+  --menu-bg: rgba(22, 25, 48, 0.86);
+  --sidebar-bg: rgba(255, 255, 255, 0.045);
+  --dock-bg: rgba(18, 21, 46, 0.975); /* 吸底保存栏：不依赖 backdrop-filter 的高遮盖底色 */
+
+  --surface-input: rgba(255, 255, 255, 0.07);
+  --surface-inset: rgba(0, 0, 0, 0.24);
+  --surface-line: rgba(255, 255, 255, 0.10);
+  --surface-hover: rgba(255, 255, 255, 0.10);
+
+  --accent: #8b95ff;
+  --accent-rgb: 139, 149, 255;
+  --accent-2: #5ad8ff;
+  --accent-2-rgb: 90, 216, 255;
+  --accent-3: #ff6ea9;
+  --accent-3-rgb: 255, 110, 169;
+  --accent-4: #a98bff;
+  --accent-4-rgb: 169, 139, 255;
+
+  --success: #4ade9c;
+  --warn: #ffc46b;
+  --danger: #ff6b81;
+
+  /* 鼠标光影 */
+  --pointer-mix: screen;
+  --pointer-color: 158, 182, 255;
+  --spot-color: 255, 255, 255;
+  --spot-alpha: 0.15;
+  --ring-glow-1: rgba(196, 208, 255, 0.95);
+  --ring-glow-2: rgba(130, 160, 255, 0.55);
+
+  /* 滚动条 */
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.30);
+
+  /* 极光背景 */
+  --blob-opacity: 0.55;
+  --blob-a: #6d4dff;
+  --blob-b: #12c7e8;
+  --blob-c: #ff4f9a;
+  --blob-d: #2f6bff;
+  --vignette: rgba(2, 3, 12, 0.72);
+  --noise-opacity: 0.05;
+
+  --ring-track: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------------------------------------------------------------------------
+ * 浅色主题
+ * ------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #e9edf9;
+  --text-1: rgba(20, 24, 52, 0.92);
+  --text-2: rgba(20, 24, 52, 0.64);
+  --text-3: rgba(20, 24, 52, 0.44);
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.68);
+  --glass-bg-hover: rgba(255, 255, 255, 0.68);
+  --glass-border-top: rgba(255, 255, 255, 0.98);
+  --glass-border-mid: rgba(255, 255, 255, 0.55);
+  --glass-border-bot: rgba(110, 128, 190, 0.20);
+  --glass-inner: rgba(255, 255, 255, 0.85);
+  --glass-shadow: rgba(72, 88, 150, 0.24);
+  --modal-bg: rgba(252, 253, 255, 0.86);
+  --menu-bg: rgba(250, 251, 255, 0.90);
+  --sidebar-bg: rgba(255, 255, 255, 0.40);
+  --dock-bg: rgba(250, 251, 255, 0.975);
+
+  --surface-input: rgba(255, 255, 255, 0.52);
+  --surface-inset: rgba(120, 135, 190, 0.16);
+  --surface-line: rgba(30, 40, 90, 0.10);
+  --surface-hover: rgba(255, 255, 255, 0.62);
+
+  --accent: #5b67ee;
+  --accent-rgb: 91, 103, 238;
+  --accent-2: #0fa5d8;
+  --accent-2-rgb: 15, 165, 216;
+  --accent-3: #e5488c;
+  --accent-3-rgb: 229, 72, 140;
+  --accent-4: #7c5cf0;
+  --accent-4-rgb: 124, 92, 240;
+
+  --success: #12996b;
+  --warn: #c97a12;
+  --danger: #dc3d5a;
+
+  --pointer-mix: soft-light;
+  --pointer-color: 255, 255, 255;
+  --spot-color: 98, 120, 255;
+  --spot-alpha: 0.11;
+  --ring-glow-1: rgba(92, 112, 240, 0.92);
+  --ring-glow-2: rgba(70, 160, 255, 0.50);
+
+  --scroll-thumb: rgba(30, 40, 90, 0.22);
+  --scroll-thumb-hover: rgba(30, 40, 90, 0.36);
+
+  --blob-opacity: 0.78;
+  --blob-a: #b3a0ff;
+  --blob-b: #8fe6f6;
+  --blob-c: #ffb1d2;
+  --blob-d: #a6c2ff;
+  --vignette: rgba(150, 165, 215, 0.32);
+  --noise-opacity: 0.035;
+
+  --ring-track: rgba(40, 55, 120, 0.10);
+}

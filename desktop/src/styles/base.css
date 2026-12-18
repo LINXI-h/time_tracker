@@ -1,0 +1,340 @@
+/* ============================================================================
+ * 基础层：重置、滚动条、极光背景、指针光斑、图标描边动画、入场关键帧、减少动画降级
+ * ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  cursor: default;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+button {
+  font-family: inherit;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.35);
+  color: var(--text-1);
+}
+
+/* 细窄半透明滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================================
+ * 极光背景：4 个缓慢漂移的色团（紫 / 青 / 粉 / 蓝）+ 噪点 + 暗角
+ * 只动 transform，GPU 合成；作为毛玻璃的“透光来源”。
+ * ========================================================================== */
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg);
+  transition: background 400ms var(--ease);
+  pointer-events: none;
+}
+.aurora__blob {
+  position: absolute;
+  width: 58vmax;
+  height: 58vmax;
+  border-radius: 50%;
+  filter: blur(84px);
+  opacity: var(--blob-opacity);
+  will-change: transform;
+}
+.aurora__blob--a {
+  top: -25vmax;
+  left: -12vmax;
+  background: radial-gradient(circle at 50% 50%, var(--blob-a) 0%, transparent 62%);
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+.aurora__blob--b {
+  top: -18vmax;
+  right: -20vmax;
+  background: radial-gradient(circle at 50% 50%, var(--blob-b) 0%, transparent 62%);
+  animation: drift-b 31s ease-in-out infinite alternate;
+}
+.aurora__blob--c {
+  bottom: -28vmax;
+  left: 14vw;
+  background: radial-gradient(circle at 50% 50%, var(--blob-c) 0%, transparent 62%);
+  animation: drift-c 29s ease-in-out infinite alternate;
+}
+.aurora__blob--d {
+  bottom: -24vmax;
+  right: -8vmax;
+  background: radial-gradient(circle at 50% 50%, var(--blob-d) 0%, transparent 62%);
+  animation: drift-d 35s ease-in-out infinite alternate;
+}
+@keyframes drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(13vw, 8vh, 0) scale(1.14); }
+  100% { transform: translate3d(-5vw, 15vh, 0) scale(0.94); }
+}
+@keyframes drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-12vw, 12vh, 0) scale(0.92); }
+  100% { transform: translate3d(4vw, 20vh, 0) scale(1.1); }
+}
+@keyframes drift-c {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(10vw, -14vh, 0) scale(1.16); }
+  100% { transform: translate3d(-8vw, -6vh, 0) scale(0.96); }
+}
+@keyframes drift-d {
+  0% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-14vw, -10vh, 0) scale(0.94); }
+  100% { transform: translate3d(-4vw, 6vh, 0) scale(1.12); }
+}
+.aurora__noise {
+  position: absolute;
+  inset: 0;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+.aurora__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 50% 38%, transparent 42%, var(--vignette) 100%);
+  transition: background 400ms var(--ease);
+}
+
+/* ============================================================================
+ * 全局指针光斑（600px 径向柔光，JS 用 rAF + lerp 0.08 更新 transform / opacity）
+ * ========================================================================== */
+.pointer-light {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(var(--pointer-color), 0.20) 0%,
+    rgba(var(--pointer-color), 0.09) 30%,
+    rgba(var(--pointer-color), 0.03) 52%,
+    transparent 70%
+  );
+  mix-blend-mode: var(--pointer-mix);
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+ * 应用布局骨架
+ * ========================================================================== */
+.app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.app__shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 100%;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.main__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 var(--page-pad-x) var(--page-pad-b);
+}
+.page {
+  min-height: 100%;
+}
+
+/* ============================================================================
+ * 图标：统一描边；.icon--draw 让路径从 0 描到 1（720ms）
+ * ========================================================================== */
+.icon {
+  flex: none;
+  display: block;
+}
+.icon--draw * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: icon-draw 720ms var(--ease) both;
+}
+@keyframes icon-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ============================================================================
+ * 关键帧
+ * ========================================================================== */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 组件入场：淡入并上移 12px（240ms）；.riser 按 --i 错峰 36ms */
+.riser {
+  animation: rise-in var(--t-enter) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 36ms);
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 页面切换：淡入 + 轻微缩放 0.98 → 1（400ms） */
+.page {
+  animation: page-in var(--t-page) var(--ease) both;
+}
+@keyframes page-in {
+  from { opacity: 0; transform: scale(0.98) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dot-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.92); opacity: 0.85; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================================
+ * 可访问性：尊重系统“减少动画” → 只保留简单淡入淡出
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .aurora__blob { animation: none !important; }
+}
+
+[data-reduced-motion="true"] .aurora__blob,
+[data-reduced-motion="true"] .progress__sheen,
+[data-reduced-motion="true"] .confirm__pulse,
+[data-reduced-motion="true"] .ring--pulse .ring__glow,
+[data-reduced-motion="true"] .pill__dot,
+[data-reduced-motion="true"] .status-dot,
+[data-reduced-motion="true"] .timer-actions__pulse,
+[data-reduced-motion="true"] .save-bar__dot,
+[data-reduced-motion="true"] .skeleton {
+  animation: none !important;
+}
+[data-reduced-motion="true"] .pointer-light { display: none; }
+[data-reduced-motion="true"] .tilt {
+  transform: none !important;
+  transition: none !important;
+}
+[data-reduced-motion="true"] .tilt-card__spot,
+[data-reduced-motion="true"] .tilt-card__ring,
+[data-reduced-motion="true"] .tilt-card__glare,
+[data-reduced-motion="true"] .btn__sheen,
+[data-reduced-motion="true"] .slider__ghost,
+[data-reduced-motion="true"] .aurora__noise {
+  display: none;
+}
+[data-reduced-motion="true"] .riser {
+  animation: fade-in 200ms linear both;
+  animation-delay: 0ms !important;
+}
+[data-reduced-motion="true"] .page {
+  animation: fade-in 200ms linear both;
+}
+[data-reduced-motion="true"] .rolling__strip {
+  transition-duration: 1ms !important;
+}
+[data-reduced-motion="true"] .btn,
+[data-reduced-motion="true"] .btn:active,
+[data-reduced-motion="true"] .chip:active,
+[data-reduced-motion="true"] .palette__swatch,
+[data-reduced-motion="true"] .theme-tile:active {
+  transform: none !important;
+}
+[data-reduced-motion="true"] .toast,
+[data-reduced-motion="true"] .modal,
+[data-reduced-motion="true"] .toast.is-leaving,
+[data-reduced-motion="true"] .select__menu,
+[data-reduced-motion="true"] .toast__timer {
+  animation: fade-in 200ms linear both !important;
+}
+[data-reduced-motion="true"] .nav__indicator {
+  transition: opacity 1ms linear !important;
+}
+[data-reduced-motion="true"] .icon--draw * {
+  animation: none !important;
+}
