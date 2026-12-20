@@ -1,5 +1,7 @@
 # timetracker（时间统计）—— 多项目计时统计工具（Rust 核心 + 双前端）
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 按《项目说明 v1.0》实现。核心原则：**只有经使用者确认的时间才计入统计。**
 
 - **核心库**（`src/lib.rs` 等 7 个模块）：业务规则、状态机、SQLite 持久化、统计；16 个集成测试。
@@ -113,7 +115,7 @@ npm run dist
 ```
 time_tracker/
 ├── Cargo.toml / Cargo.lock
-├── LICENSE                # MIT 开源协议
+├── LICENSE                # MITNC-1.0（MIT + NO CLAUDE）协议
 ├── README.md
 ├── .gitignore
 ├── docs/
@@ -209,7 +211,9 @@ cargo build --release  # 生成 target\release\timetracker.exe
 
 ## 开源协议
 
-本项目采用 [MIT License](LICENSE) 开源，Copyright (c) 2026 LINXI-h。
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) 授权（source-available，非 OSI 开源协议），Copyright (c) 2026 LINXI-h。
+
+MITNC-1.0 在 MIT 式宽松条款的基础上增加「No Claude」排除条款：除 Anthropic, PBC 及其关联方、代表其行事的人员，以及其运营的爬虫、模型与产品（含 Claude、Claude Code、ClaudeBot 等）外，任何人都可以自由使用、复制、修改、合并、发布、分发、再许可和销售本项目；Anthropic 及其关联方不获授任何权利。完整条款以 [LICENSE](LICENSE) 为准。
 
 ## 核心库 API（前端对接）
 

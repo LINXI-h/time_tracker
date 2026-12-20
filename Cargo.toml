@@ -3,6 +3,7 @@ name = "timetracker"
 version = "0.1.0"
 edition = "2024"
 description = "多项目计时统计工具：倒计时/正计时、周期确认、休眠与崩溃恢复、按项目统计（含原生 GUI）"
+license-file = "LICENSE"
 
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
